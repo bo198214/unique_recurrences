@@ -1,3 +1,4 @@
 import UniqueRecurrences.Periodic
+import UniqueRecurrences.PeriodicStrip
 import UniqueRecurrences.Fibonacci
 import UniqueRecurrences.Selection
