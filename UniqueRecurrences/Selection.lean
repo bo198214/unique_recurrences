@@ -103,7 +103,7 @@ private lemma norm_phiPow_imag (y : ℝ) : ‖phiPow (y * I)‖ = 1 ∧ ‖phiPo
   constructor <;> simp [norm_phiPow]
 
 /-- Real-variable core: if `‖u e^{s} + v e^{-s}‖` is bounded for `s ≥ 0`, then `u = 0`. -/
-private lemma coeff_zero {u v : ℂ} {M : ℝ}
+lemma coeff_zero {u v : ℂ} {M : ℝ}
     (h : ∀ s : ℝ, 0 ≤ s → ‖u * (Real.exp s : ℝ) + v * (Real.exp (-s) : ℝ)‖ ≤ M) : u = 0 := by
   by_contra hu
   have hu' : 0 < ‖u‖ := norm_pos_iff.2 hu

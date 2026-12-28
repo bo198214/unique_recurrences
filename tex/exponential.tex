@@ -1,0 +1,278 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{remark}[theorem]{Remark}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\I}{\mathrm{i}}
+\newcommand{\e}{\mathrm{e}}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\Abs}[1]{\bigl\lvert #1\bigr\rvert}
+\newcommand{\lean}[1]{\textup{[Lean: \path{#1}]}}
+\newcommand{\paper}{\textup{[paper proof only]}}
+
+\title{Which holomorphic extension of $a^n$\\ is the right one?}
+\author{}
+\date{December 2026}
+
+\emergencystretch=2em
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+We ask which conditions single out $a^z$ among the entire solutions of $F(z+1)=aF(z)$, $F(0)=1$.
+For $a>0$ the exact analogue of Wielandt's theorem holds: boundedness on one vertical strip of width one is enough, and even
+$F(z)=o(\e^{2\pi\abs{\im z}})$ is. For every $a\ne0$ that is not a negative real number, the single condition
+$F(z)=o(\e^{\pi\abs{\im z}})$ characterises the principal power. For $a<0$ no growth condition suffices, and exactly the ambiguity
+$\cos\pi z+\tau\sin\pi z$ known from the Fibonacci numbers remains. For $a>0$ there are also criteria on the real line without
+holomorphy: log-convexity, or a constant sign of the Cassini expression $F(x+s)F(x-s)-F(x)^2$ with variable step $s$.
+\end{abstract}
+
+\section{Setting}
+
+Let $a\in\C\setminus\{0\}$. A \emph{solution} is an entire function $F$ with
+\begin{equation}\label{rec}
+F(z+1)=aF(z)\qquad(z\in\C),
+\end{equation}
+and it is \emph{normalised} if $F(0)=1$. Then $F(n)=a^n$ for all $n\in\Z$. As in the Fibonacci case, assuming $F$ entire is no real
+restriction: a solution that is holomorphic on a half-plane $\re z>c$ extends to $\C$ by $F(z)=a^{-1}F(z+1)$. The case $a=0$ does not
+occur, since \eqref{rec} would give $F(0)=0$.
+
+We write $a=\e^b$. The logarithm $b$ is determined up to $2\pi\I\Z$, and each choice gives a normalised solution $\e^{bz}$. The
+\emph{principal power} $a^z$ belongs to the choice $\im b=\arg a\in(-\pi,\pi]$. For $a>0$ it is the usual $\e^{z\log a}$.
+
+This text is a companion to \path{fibonacci.tex} in the same directory. Results marked \lean{name} are proved in Lean~4 with Mathlib in
+this repository, without \texttt{sorry} and using only the standard axioms. Results marked \paper\ are not formalised.
+
+\begin{proposition}\label{prop:structure}
+\lean{ExpEntire.exists_periodic}, \lean{expEntire_of_periodic}
+For any logarithm $b$ of $a$, the solutions of \eqref{rec} are exactly the functions $F(z)=P(z)\,\e^{bz}$ with $P$ entire and $1$-periodic.
+\end{proposition}
+\begin{proof}
+Put $P(z)=F(z)\e^{-bz}$. Then $P(z+1)=aF(z)\e^{-bz}\e^{-b}=P(z)$. The converse is immediate.
+\end{proof}
+
+Here $P$ is recovered from the single value $F(z)$. The recurrence has order one, and this is why a strip of width one will do. For
+the Fibonacci recurrence two values $F(z),F(z+1)$ are needed, and hence width two.
+
+\section{Growth on one strip}
+
+Fix $l\in\R$ and let $S=\{z:l\le\re z<l+1\}$. All $o$-conditions are for $\abs{\im z}\to\infty$, $z\in S$, uniformly in $\re z$.
+
+\begin{lemma}\label{lem:periodic}
+\lean{periodic_eq_const_of_strip}, \lean{periodic_eq_sum_of_strip}
+Let $P$ be entire and $1$-periodic. If $P(z)=o(\e^{2\pi\abs{\im z}})$ on $S$, then $P$ is constant. If $P(z)=o(\e^{2\pi\abs{\im z}})$
+for $\im z\to+\infty$ and $P(z)=o(\e^{2\pi(m+1)\abs{\im z}})$ for $\im z\to-\infty$, then $P(z)=\sum_{n=0}^mc_n\e^{2\pi\I nz}$.
+\end{lemma}
+\begin{proof}
+By periodicity the bounds hold on all of $\C$. Write $P(z)=g(q)$ with $q=\e^{2\pi\I z}$. The bounds say that $g$ has a removable
+singularity at $0$ and that $g(q)=o(\abs q^{m+1})$ at $\infty$; now apply Cauchy's estimates.
+\end{proof}
+
+\begin{theorem}\label{thm:main}
+\lean{ExpEntire.eq_exp}
+Let $F$ be a normalised solution and $\e^b=a$. If
+\begin{equation}\label{growth}
+F(z)=o\bigl(\e^{(2\pi-\abs{\im b})\abs{\im z}}\bigr)\quad\text{on }S,
+\end{equation}
+then $F(z)=\e^{bz}$.
+\end{theorem}
+\begin{proof}
+On $S$ we have $\abs{\e^{-bz}}\le C\e^{\abs{\im b}\abs{\im z}}$. So $P(z)=F(z)\e^{-bz}$ is $o(\e^{2\pi\abs{\im z}})$ on $S$, hence constant by
+Lemma~\ref{lem:periodic}, and $P(0)=1$.
+\end{proof}
+
+For $\abs{\im b}<\pi$ the function $\e^{bz}$ does satisfy \eqref{growth}, because it is $O(\e^{\abs{\im b}\abs{\im z}})$
+\lean{exp_stripLittleO}. The condition is sharp.
+
+\begin{proposition}\label{prop:sharp}
+\lean{exp_sharp}
+If $\abs{\im b}\le2\pi$, there is a normalised solution $F\ne\e^{bz}$ with $F(z)=O(\e^{(2\pi-\abs{\im b})\abs{\im z}})$ on $S$.
+\end{proposition}
+\begin{proof}
+Take $F(z)=\e^{(b-2\pi\I)z}$ if $\im b\ge0$ and $F(z)=\e^{(b+2\pi\I)z}$ otherwise.
+\end{proof}
+
+The most convenient form uses one exponent for all $a$.
+
+\begin{theorem}\label{thm:pi}
+\lean{ExpEntire.eq_cpow_of_pi}, \lean{cpow_stripLittleO}
+Let $a\ne0$. There is a normalised solution with $F(z)=o(\e^{\pi\abs{\im z}})$ on $S$ if and only if $a$ is not a negative real
+number, and then it is the principal power, $F(z)=a^z$.
+\end{theorem}
+\begin{proof}
+Let $b$ be the principal logarithm. Then $\pi\le2\pi-\abs{\im b}$, so Theorem~\ref{thm:main} gives $F(z)=a^z$. If $a<0$, then $\im b=\pi$ and
+$\abs{a^{l-\I y}}=\abs a^l\e^{\pi y}$, which is not $o(\e^{\pi\abs y})$. If $a$ is not a negative real number, then $\abs{\im b}<\pi$ and
+$a^z=O(\e^{\abs{\im b}\abs{\im z}})$.
+\end{proof}
+
+So the principal branch, usually fixed by the convention $-\pi<\arg a\le\pi$, is picked out by a growth condition that does not mention logarithms.
+
+\begin{corollary}[Analogue of Wielandt's theorem]\label{cor:bounded}
+\lean{ExpEntire.eq_cpow_of_bounded}, \lean{cpow_bounded}
+A normalised solution that is bounded on $S$ exists if and only if $a>0$, and then it is $a^z=\e^{z\log a}$.
+\end{corollary}
+\begin{proof}
+By Theorem~\ref{thm:pi}, $F(z)=a^z$. Since $\abs{a^{l+\I y}}=\abs a^l\e^{-y\arg a}$ is bounded for $y\in\R$, $\arg a=0$. The converse is clear.
+\end{proof}
+
+For $a>0$, Theorem~\ref{thm:main} allows more than boundedness, namely $o(\e^{2\pi\abs{\im z}})$. Proposition~\ref{prop:sharp} shows that $O$ is
+too weak. Reality and positivity on $\R$ do not help: $a^z(1+\varepsilon\sin2\pi z)$ with $0<\varepsilon<1$ is
+$O(\e^{2\pi\abs{\im z}})$ on $S$ and positive on $\R$.
+
+\begin{proposition}\label{prop:width}\paper\
+Let $a>0$ and $w<1$. There are infinitely many normalised solutions that are real on $\R$ and bounded on a strip
+$\{l\le\re z\le l+w\}$. So the width one in Corollary~\ref{cor:bounded} is optimal.
+\end{proposition}
+\begin{proof}
+For $0<\alpha<2$ the Mittag-Leffler function $E_\alpha(q)=\sum_{n\ge0}q^n/\Gamma(1+\alpha n)$ is entire and is bounded on
+$\{\delta\le\abs{\arg q}\le\pi\}$ for every $\delta\in(\frac{\alpha\pi}2,\pi)$~\cite{ml}. Hence $g(q)=E_\alpha(-q)$ is bounded on
+$\{\abs{\arg q}\le\pi-\delta\}$. Choose $\alpha$ and $\delta$ so small that $\delta<\pi(1-w)$. Then
+$P(z)=g(\e^{2\pi\I z})+g(\e^{-2\pi\I z})$ is entire, $1$-periodic, non-constant, real on $\R$ and bounded for $\abs{\re z}\le w/2$.
+The functions $a^z\bigl(1+c\,(P(z-l-\tfrac w2)-P(-l-\tfrac w2))\bigr)$, $c\in\R$, are as claimed.
+\end{proof}
+
+\section{Negative base}\label{sec:negative}
+
+Let $a=-r$ with $r>0$. The two logarithms $\log r\pm\I\pi$ have the same size of imaginary part, and by Theorem~\ref{thm:pi} there is no
+solution of growth $o(\e^{\pi\abs{\im z}})$. At exponent $\pi$ a whole family appears.
+
+\begin{theorem}\label{thm:negative}
+\lean{ExpEntire.eq_negSol}, \lean{negSol_expEntire}, \lean{negSol_stripLittleO}
+Let $a=-r$, $r>0$. The normalised solutions with $F(z)=o(\e^{3\pi\abs{\im z}})$ on $S$ are exactly
+\begin{equation}\label{family}
+G_\tau(z)=r^z(\cos\pi z+\tau\sin\pi z),\qquad\tau\in\C .
+\end{equation}
+\end{theorem}
+\begin{proof}
+Use Proposition~\ref{prop:structure} with $b=\log r-\I\pi$. Then $P(z)=F(z)\,r^{-z}\e^{\I\pi z}$ is $o(\e^{2\pi\abs{\im z}})$ upwards and
+$o(\e^{4\pi\abs{\im z}})$ downwards, so $P(z)=c_0+c_1\e^{2\pi\I z}$ by Lemma~\ref{lem:periodic} with $m=1$, and $c_0+c_1=1$. Put $\tau=\I(c_1-c_0)$. Conversely,
+$G_\tau(z)=O(\e^{\pi\abs{\im z}})$ on $S$.
+\end{proof}
+
+\begin{theorem}\label{thm:select}
+Let $a=-r$, $r>0$, and let $F$ be a normalised solution with $F(z)=o(\e^{3\pi\abs{\im z}})$ on $S$.
+\begin{enumerate}
+\item[(a)] \lean{ExpEntire.eq_cpow_neg_of_bounded_upper}, \lean{negSol_I}
+If $F$ is bounded on the half-line $\{\I y:y\ge0\}$, then $F(z)=G_{\I}(z)=r^z\e^{\I\pi z}$, the principal power $(-r)^z$.
+\item[(b)] \lean{ExpEntire.eq_negSol_zero}, \lean{negSol_zero_conditions}
+If $F$ is real on $\R$ and $\abs{F(x)}\le r^x$ for all $x\in\R$, then $F(z)=G_0(z)=r^z\cos\pi z$. Conversely, $G_0$ has these properties.
+\item[(c)] \lean{negSol_le_iff}
+Without reality, $\abs{F(x)}\le r^x$ on $\R$ holds exactly for $\tau=\I s$ with $-1\le s\le1$, that is, for the convex combinations of
+$G_{\I}$ and $G_{-\I}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+On the imaginary axis, $\abs{G_\tau(\I y)}=\bigl\lvert\frac{1+\I\tau}2\e^{\pi y}+\frac{1-\I\tau}2\e^{-\pi y}\bigr\rvert$, which gives (a). For (c), the condition is
+$\abs{\cos\pi x+\tau\sin\pi x}\le1$ for all real $x$. Write $\tau=t+\I s$. The square of the left side is
+$(\cos\pi x+t\sin\pi x)^2+s^2\sin^2\pi x$; the maximum of the first summand is $1+t^2$, so $t=0$, and $x=\frac12$ gives $\abs s\le1$. The converse is clear.
+In (b), $F(\frac12)=\sqrt r\,\tau$ is real, so $\tau$ is real, and $\tau=0$ by (c).
+\end{proof}
+
+At the integers $\abs{F(n)}=r^n$. Condition (b) says that between the integers $F$ does not exceed the exponential
+through these values. It is the counterpart of the Cassini inequality $\abs{F(x+1)F(x-1)-F(x)^2}\le1$ for the Fibonacci numbers, and in fact the same
+inequality for $\tau$: both say $\abs{\cos\pi x+\tau\sin\pi x}\le1$.
+
+\section{The doubling formula}
+
+\begin{theorem}\label{thm:doubling}
+\lean{exists_eq_exp_of_doubling}, \lean{ExpEntire.eq_cpow_of_doubling_real}
+Let $F$ be entire with $F(0)=1$ and $F(2z)=F(z)^2$ for all $z\in\C$. Then $F(z)=\e^{cz}$ for some $c\in\C$. If moreover $F(z+1)=aF(z)$ and $F$ is
+real on $\R$, then $a>0$ and $F(z)=a^z$.
+\end{theorem}
+\begin{proof}
+If $F(z)=0$, then $F(z/2^n)=0$ for all $n$, and $F(0)=0$ by continuity, a contradiction. Differentiating the doubling formula gives
+$F'(2z)=F(z)F'(z)$, so $h=F'/F$ satisfies $h(2z)=h(z)$. Hence $h(z)=h(z/2^n)\to h(0)=:c$, and $F'=cF$. If $F$ is real on $\R$, then so is
+$\e^{cx}$, which forces $c\in\R$; and $a=F(1)=\e^c$.
+\end{proof}
+No growth condition is needed here. On its own the doubling formula selects the branches $\e^{bz}$, $\e^b=a$. For $a<0$ it is
+incompatible with reality, just as for the Fibonacci numbers, where the doubling formula forces $\tau=\pm\I$.
+
+\section{The real line without holomorphy}
+
+For $a>0$ one can also work with functions $F:\R\to\R$ satisfying $F(x+1)=aF(x)$ and $F(0)=1$.
+
+\begin{theorem}[Analogue of the Bohr--Mollerup theorem]\label{thm:bm}
+\lean{real_eq_rpow_of_logConvex}
+If $F$ is positive and $\log F$ is convex, then $F(x)=a^x$.
+\end{theorem}
+\begin{proof}
+The function $g(x)=\log F(x)-x\log a$ is convex and $1$-periodic. Given $x,y$, choose $n\in\mathbb N$ with $x-n\le y\le x+n$. By convexity
+$g(y)\le\max(g(x-n),g(x+n))=g(x)$. By symmetry $g$ is constant, and $g(0)=0$.
+\end{proof}
+
+Unlike in the Bohr--Mollerup theorem for $\Gamma$, log-concavity works just as well: apply the theorem to $1/F$. Monotonicity is not
+enough, and for $a\ne1$ neither is convexity of $F$ itself: for small $\varepsilon>0$ the function $a^x(1+\varepsilon\sin2\pi x)$ is strictly
+monotone and convex.
+
+The Cassini expression with step one, $F(x+1)F(x-1)-F(x)^2$, vanishes for every solution and carries no information. With a variable step it does.
+
+\begin{theorem}\label{thm:cassini}
+Let $F$ be continuous.
+\begin{enumerate}
+\item[(a)] \lean{real_eq_rpow_of_cassini_nonneg}
+If $F(x+s)F(x-s)-F(x)^2\ge0$ for all $x,s\in\R$, then $a>0$ and $F(x)=a^x$.
+\item[(b)] \lean{real_eq_rpow_of_cassini_nonpos}
+If $F$ is positive and $F(x+s)F(x-s)-F(x)^2\le0$ for all $x,s\in\R$, then $F(x)=a^x$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) With $x=0$, $s=\frac12$ we get $1\le F(\frac12)F(-\frac12)=aF(-\frac12)^2$, so $a>0$. The function $P(x)=F(x)a^{-x}$ is continuous, $1$-periodic and
+satisfies the same inequality. Let $\abs P$ attain its maximum $M$ at $m$. Then $M^2\le\abs{P(m+s)}\abs{P(m-s)}\le M\abs{P(m+s)}$, so
+$\abs{P}=M=\abs{P(0)}=1$ everywhere. Finally $P(x)=P(x)P(0)\ge P(x/2)^2=1$, so $P=1$. (b) Apply (a) to $1/F$ and $1/a$.
+\end{proof}
+
+For $a^x$ the expression is identically zero \lean{rpow_cassini}. For positive continuous $F$, condition (a) is equivalent to
+log-convexity and (b) to log-concavity, so Theorem~\ref{thm:cassini} restates Theorem~\ref{thm:bm} in terms of the
+Cassini expression; in (a), positivity comes for free. In (b) it cannot be dropped: for $F(x)=a^x\cos2\pi x$ the expression is
+$-a^{2x}\sin^2 2\pi s\le0$. Continuity cannot be dropped either: if $h:\R\to\R$ is a non-zero additive function with $h(1)=0$, then for $a^x\e^{h(x)}$ the expression
+vanishes identically.
+
+\section{Comparison with the Fibonacci numbers}
+
+\begin{center}
+\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}p{0.23\textwidth}p{0.21\textwidth}p{0.23\textwidth}p{0.23\textwidth}@{}}
+\hline
+ & $a^z$, $a>0$ & $a^z$, $a=-r<0$ & Fibonacci\\
+\hline
+width of the strip & $1$ (optimal) & $1$ & $2$ (width $<\frac32$ fails)\\
+growth condition & $o(\e^{2\pi\abs{\im z}})$ & $o(\e^{3\pi\abs{\im z}})$ & $o(\e^{2\pi\abs{\im z}})$\\
+what it leaves & only $a^z$ & $r^z(\cos\pi z+\tau\sin\pi z)$ & $F_\tau$, $\tau\in\C$\\
+bounded solution & $a^z$ & none & none\\
+condition for $\tau=0$ & not needed & real, $\abs{F(x)}\le r^x$ & real, $\abs{F(x+1)F(x-1)-F(x)^2}\le1$\\
+doubling formula & $a^z$ (and other branches) & complex branches & $\tau=\pm\I$\\
+\hline
+\end{tabular}
+\end{center}
+
+The three columns are connected by an identity. With $\varphi=\frac{1+\sqrt5}2$ and $r=1/\varphi$, the Fibonacci family is
+\[
+F_\tau(z)=\frac{\varphi^z-G_\tau(z)}{\sqrt5},\qquad G_\tau(z)=\varphi^{-z}(\cos\pi z+\tau\sin\pi z).
+\]
+The first term is the solution for the positive base $\varphi$, and it is unique. The second is a solution for the negative base $-1/\varphi$.
+So the parameter $\tau$ in the Fibonacci problem has nothing to do with the order of the recurrence; it comes entirely from the
+negative characteristic root. The order determines only the width of the strip.
+
+\begin{thebibliography}{9}
+\bibitem{ml} R.~Gorenflo, A.~A.~Kilbas, F.~Mainardi, S.~V.~Rogosin, \emph{Mittag-Leffler Functions, Related Topics and Applications},
+Springer, 2014.
+\end{thebibliography}
+\end{document}

@@ -2,3 +2,6 @@ import UniqueRecurrences.Periodic
 import UniqueRecurrences.PeriodicStrip
 import UniqueRecurrences.Fibonacci
 import UniqueRecurrences.Selection
+import UniqueRecurrences.Exponential
+import UniqueRecurrences.ExponentialReal
+import UniqueRecurrences.ExponentialNegative
