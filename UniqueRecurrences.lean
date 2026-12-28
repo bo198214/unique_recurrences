@@ -2,3 +2,6 @@ import UniqueRecurrences.Periodic
 import UniqueRecurrences.PeriodicStrip
 import UniqueRecurrences.Fibonacci
 import UniqueRecurrences.Selection
+import UniqueRecurrences.PeriodicLine
+import UniqueRecurrences.GammaBounds
+import UniqueRecurrences.Gamma
