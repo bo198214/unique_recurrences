@@ -1,0 +1,617 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern}
+\usepackage[margin=2.7cm]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{microtype}
+\usepackage{booktabs}
+\usepackage{tikz}
+\usepackage[hidelinks]{hyperref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{remark}[theorem]{Remark}
+\newtheorem{example}[theorem]{Example}
+\numberwithin{equation}{section}
+
+\newcommand{\C}{\mathbb{C}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\I}{\mathrm{i}}
+\newcommand{\e}{\mathrm{e}}
+\DeclareMathOperator{\re}{Re}
+\DeclareMathOperator{\im}{Im}
+\newcommand{\abs}[1]{\lvert #1\rvert}
+\newcommand{\lean}[1]{\textup{[Lean: \path{#1}]}}
+\newcommand{\paper}{\textup{[paper proof only]}}
+
+\title{Holomorphic boundedness\\ as a uniqueness principle for recurrences}
+\author{}
+\date{December 2026}
+
+\emergencystretch=2em
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent
+A recurrence determines a function on the integers but leaves its values in between open. Wielandt's theorem
+on the Gamma function shows one way to close this gap: among the holomorphic solutions of $F(z+1)=zF(z)$, $F(1)=1$, only $\Gamma$ is
+bounded on a vertical strip of width one. We present this as a general principle. Two solutions of a recurrence differ by a
+$1$-periodic function, a bound on a fundamental region controls it everywhere, and Liouville's theorem makes it constant.
+The same argument singles out $a^z$ for $a>0$, the Gamma function, the Bernoulli polynomials as power sums, the golden-ratio formula
+for the even-indexed Fibonacci numbers, and Kneser's Abel function of $b^z$, the inverse of tetration, where the strip is replaced by a sickle between two fixed points.
+We also describe where the principle ends. A negative characteristic root, as for the Fibonacci numbers themselves, excludes bounded solutions and leaves
+a one-parameter family; and a solution that decays too fast, as for $(n!)^5$ or the Barnes $G$-function, is not singled out by boundedness.
+The core of the principle and many of the examples are formally verified in Lean~4.
+\end{abstract}
+
+\section{Introduction}
+
+The powers $a^n$, the factorials, the Fibonacci numbers and the towers $b^{b^{\cdot^{\cdot^b}}}$ are defined by recurrences on the integers.
+Each of them has a well-known or much discussed extension to complex arguments. In each case the recurrence alone does not justify it: if $F$ is a holomorphic solution of
+$F(z+1)=zF(z)$, then so is $F(z)(1+\sin2\pi z)$, and both agree at the integers. Which condition makes the familiar extension the only one?
+
+For the factorial, Wielandt gave an answer in 1939 that uses no convexity or other real-variable property~\cite{remmert}: \emph{boundedness on a strip that is just wide enough for the
+recurrence to determine the function from its values there}. We show that this is not a peculiarity of $\Gamma$. The argument has three steps.
+\begin{enumerate}
+\item \emph{Compare.} Two solutions $F,G$ of the same recurrence are related by a $1$-periodic function $P$. It is a difference, a quotient or a composition, depending on the type
+of the recurrence.
+\item \emph{Transport.} A bound for $F$ on a \emph{fundamental region} gives a bound for $P$ there, and by periodicity on all of $\C$.
+\item \emph{Conclude.} A bounded entire function is constant, and one normalisation, such as $F(0)=1$, fixes the constant.
+\end{enumerate}
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\begin{tabular}{@{}llll@{}}
+\toprule
+recurrence & comparison $P$ & fundamental region & section\\
+\midrule
+$F(z+1)=aF(z)$ & $F(z)\,a^{-z}$ & strip of width $1$ & \ref{sec:exp}\\
+$F(z+1)=zF(z)$ & $F/\Gamma$ & strip of width $1$ & \ref{sec:gamma}\\
+$F(z+1)=F(z)+h(z)$ & $F-G$ & strip of width $1$ & \ref{sec:sums}\\
+$F(z+d)=\sum_{j<d} a_jF(z+j)$ & $d$ coefficient functions & strip of width $d$ & \ref{sec:linear}\\
+$\alpha(f(z))=\alpha(z)+1$ & $\beta\circ\alpha^{-1}-\mathrm{id}$ & sickle between two fixed points of $f$ & \ref{sec:abel}\\
+\bottomrule
+\end{tabular}
+\caption{The comparison function and the fundamental region for the recurrences in this paper.}\label{tab:overview}
+\end{table}
+
+Step~2 is where the examples differ, and where the principle can fail. The comparison function involves the reference solution $G$, so a bound for $F$ becomes a bound for $P$ only as good as
+the control of $1/G$. Fortunately there is room: Step~3 works for all $P$ of growth $o(\e^{2\pi\abs{\im z}})$. The number $2\pi$ decides most of the questions
+below.
+
+\paragraph{History.}
+In May 2008 \texttt{bo198214} asked in \texttt{sci.math.research} for a condition, modelled on Wielandt's theorem, that makes the extension of the Fibonacci numbers unique~\cite{smr}.
+Waldek Hebisch answered with the idea of writing a solution as a combination of $\varphi^z$ and $\psi^z$ with periodic coefficients and applying Liouville's theorem to these.
+As stated the argument does not go through for the Fibonacci numbers, for the reasons given in Section~\ref{sec:linear}, but it is the method of this paper. For $\Gamma$, Fuglede~\cite{fuglede}
+weakened boundedness to a growth condition. For the difference equations $zF(z)=\sum_{k=1}^d\alpha_kF(z+k)$, P\'erez-Marco~\cite{omega} shows that a growth condition on a vertical strip leaves a finite-dimensional
+space of solutions. For Abel functions with two fixed points, the uniqueness criterion of Trappmann and Kouznetsov~\cite{TK} uses the sickle as fundamental region.
+
+\paragraph{What is formally verified.}
+Results marked \lean{name} are proved in Lean~4 with Mathlib in the repository of this paper, without \texttt{sorry} and using only the standard axioms.
+Results marked \paper\ are proved here in the usual way, or by reference to the literature, but not formalised.
+
+\section{The principle}\label{sec:principle}
+
+\subsection{Periodic functions}
+
+We say that $P(z)=o(\e^{c\abs{\im z}})$ on a vertical strip if $\sup\abs{P(z)}\e^{-c\abs{\im z}}\to0$ as $\abs{\im z}\to\infty$, the supremum being taken over the points of the strip with the given
+imaginary part. The same applies to $O$.
+
+\begin{lemma}\label{lem:periodic}
+Let $P$ be entire with $P(z+1)=P(z)$, and let $S=\{l\le\re z<l+1\}$.
+\begin{enumerate}
+\item[(a)] \lean{periodic_eq_const_of_strip} If $P(z)=o(\e^{2\pi\abs{\im z}})$ on $S$, then $P$ is constant.
+\item[(b)] \lean{periodic_eq_sum_of_strip} If on $S$ we have $P(z)=o(\e^{2\pi\abs{\im z}})$ for $\im z\to+\infty$ and $P(z)=o(\e^{2\pi(m+1)\abs{\im z}})$ for $\im z\to-\infty$, then
+$P(z)=\sum_{n=0}^mc_n\e^{2\pi\I nz}$.
+\item[(c)] \lean{periodic_eq_const_of_line} If $P(z)=O(\e^{c\abs{\im z}})$ on $S$ for some $c$, and $P(x_0+\I y)=o(\e^{2\pi\abs y})$ on a single line, then $P$ is constant.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+By periodicity the bounds on $S$ hold on $\C$. Write $P(z)=g(q)$ with $q=\e^{2\pi\I z}$ and $g$ holomorphic on $\C\setminus\{0\}$. Since $\abs q=\e^{-2\pi\im z}$, the bounds in (b) say that
+$g(q)=o(1/\abs q)$ at $0$, so that the singularity there is removable, and $g(q)=o(\abs q^{m+1})$ at $\infty$. By Cauchy's estimates $g$ is a polynomial of degree at most $m$. The case $m=0$ is (a). In (c),
+$g$ has at most poles at $0$ and $\infty$, so it is a Laurent polynomial. If it is not constant, let $c_kq^k$, $k\ne0$, be its term of highest or of lowest degree. On the line,
+$\abs{P(z)}\sim\abs{c_k}\e^{2\pi\abs{k}\abs{\im z}}$ in one of the two directions, a contradiction.
+\end{proof}
+
+The map $z\mapsto\e^{2\pi\I z}$ identifies the cylinder $\C/\Z$ with the sphere without two points. Lemma~\ref{lem:periodic} says that a non-constant
+periodic function must have a singularity at one of these two points, the ends of the cylinder. The fundamental region has to reach both ends, and it has to go once around the cylinder.
+
+\subsection{Recurrences of order one}
+
+Let $\sigma<l$, let $\mathbb H_\sigma=\{\re z>\sigma\}$ and $S=\{l\le\re z<l+1\}$.
+
+\begin{theorem}[Multiplicative form]\label{thm:mult}
+Let $h:\mathbb H_\sigma\to\C$, and let $G$ be holomorphic and without zeros on $\mathbb H_\sigma$, with $G(z+1)=h(z)G(z)$. Let $F$ be another holomorphic solution of this recurrence on $\mathbb H_\sigma$.
+\begin{enumerate}
+\item[(a)] \lean{mul_recurrence_unique} If $F/G=o(\e^{2\pi\abs{\im z}})$ on $S$, then $F=c\,G$ with a constant $c$.
+\item[(b)] \lean{mul_recurrence_unique_of_bounded} In particular, if $1/G=o(\e^{2\pi\abs{\im z}})$ on $S$ and $F$ is bounded on $S$, then $F=c\,G$.
+\item[(c)] \lean{mul_recurrence_not_unique} If on the other hand $G=O(\e^{-2\pi\abs{\im z}})$ on $S$, then $G(z)(1+\sin2\pi z)$ is a solution that is bounded on $S$, agrees with $G$ at the integers in $\mathbb H_\sigma$ and is not
+a multiple of $G$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+$P=F/G$ is holomorphic on $\mathbb H_\sigma$ and $P(z+1)=P(z)$, since $h(z)\ne0$. By $P(z):=P(z+n)$ with large $n$ it extends to an entire periodic function \lean{exists_entire_periodic}, and (a) is
+Lemma~\ref{lem:periodic}(a). (b) follows from (a). For (c) use $\abs{1+\sin2\pi z}\le2\e^{2\pi\abs{\im z}}$.
+\end{proof}
+
+So a bounded solution $G$ is singled out by boundedness as long as it does not decay as fast as $\e^{-2\pi\abs{\im z}}$ towards the ends of the strip.
+If it decays like $\e^{-\delta\abs{\im z}}$ with $\delta<2\pi$, then boundedness is more than is needed, and any growth below $\e^{(2\pi-\delta)\abs{\im z}}$ will do.
+
+\begin{theorem}[Additive form]\label{thm:add}\lean{add_recurrence_unique}
+Let $F$ and $G$ be holomorphic solutions of $F(z+1)=F(z)+h(z)$ on $\mathbb H_\sigma$. If $F-G=o(\e^{2\pi\abs{\im z}})$ on $S$, then $F-G$ is constant.
+\end{theorem}
+\begin{proof}
+Apply Lemma~\ref{lem:periodic}(a) to the periodic function $F-G$.
+\end{proof}
+
+\subsection{The width of the strip}
+
+The strip cannot be made narrower.
+
+\begin{proposition}\label{prop:width}\paper\
+Let $G$ be a solution as in Theorem~\ref{thm:mult} that is bounded on $l\le\re z\le l+w$, where $w<1$. Then there is a solution $F$ which is bounded on $l\le\re z\le l+w$, agrees with $G$ at the integers in $\mathbb H_\sigma$,
+and is not a multiple of $G$.
+\end{proposition}
+\begin{proof}
+For $0<\alpha<2$ the Mittag-Leffler function $E_\alpha(q)=\sum_{n\ge0}q^n/\Gamma(1+\alpha n)$ is entire, not constant, and bounded on $\{\delta\le\abs{\arg q}\le\pi\}$ for every
+$\delta\in(\frac{\alpha\pi}2,\pi)$, see~\cite{ml}. Choose $\alpha$ and $\delta$ so small that $\delta<\pi(1-w)$. Then $P(z)=E_\alpha(-\e^{2\pi\I z})$ is entire, $1$-periodic, not constant and bounded for $\abs{\re z}\le w/2$.
+With $c=l+w/2$ put $F(z)=G(z)\bigl(1+P(z-c)-P(-c)\bigr)$.
+\end{proof}
+
+\section{\texorpdfstring{The exponential function $a^z$}{The exponential function}}\label{sec:exp}
+
+Let $a\in\C\setminus\{0\}$ and consider entire functions with
+\begin{equation}\label{exprec}
+F(z+1)=aF(z),\qquad F(0)=1 .
+\end{equation}
+Assuming $F$ entire is no restriction, since a solution on a half-plane extends to $\C$ by $F(z)=a^{-1}F(z+1)$. Let $S$ be any vertical strip $\{l\le\re z<l+1\}$.
+
+\begin{theorem}\label{thm:exp}
+\begin{enumerate}
+\item[(a)] \lean{ExpEntire.eq_exp} Let $\e^b=a$. If $F$ satisfies \eqref{exprec} and $F(z)=o(\e^{(2\pi-\abs{\im b})\abs{\im z}})$ on $S$, then $F(z)=\e^{bz}$.
+\item[(b)] \lean{ExpEntire.eq_cpow_of_pi}, \lean{cpow_stripLittleO} There is a solution of \eqref{exprec} with $F(z)=o(\e^{\pi\abs{\im z}})$ on $S$ if and only if $a$ is not a negative real number,
+and then it is the principal power $a^z$.
+\item[(c)] \lean{ExpEntire.eq_cpow_of_bounded}, \lean{cpow_bounded} There is a solution of \eqref{exprec} that is bounded on $S$ if and only if $a>0$, and then it is $a^z=\e^{z\log a}$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+On $S$ we have $\e^{\pm bz}=O(\e^{\abs{\im b}\abs{\im z}})$, so (a) is Theorem~\ref{thm:mult}(a) with $G(z)=\e^{bz}$. For (b) let $b$ be the principal logarithm, $\abs{\im b}\le\pi$. By (a), $F(z)=a^z$. If $a$ is not
+a negative real number, then $\abs{\im b}<\pi$ and $a^z=o(\e^{\pi\abs{\im z}})$; if $a<0$, then $\abs{a^{l-\I y}}=\abs a^l\e^{\pi y}$, which is not. For (c), a bounded solution is $a^z$ by (b), and
+$\abs{a^{l+\I y}}=\abs a^l\e^{-y\arg a}$ is bounded for $y\in\R$ only if $\arg a=0$.
+\end{proof}
+
+Part (c) is the exact analogue of Wielandt's theorem. Part (b) shows that the principal branch, usually fixed by the convention $-\pi<\arg a\le\pi$, is also picked out by a growth condition that
+does not mention logarithms. The bound in (a) is sharp: with $O$ in place of $o$ there is a second solution $\e^{(b\pm2\pi\I)z}$ \lean{exp_sharp}.
+
+For negative $a$ the principle meets its first obstacle. The two logarithms closest to the real axis are equally good, and between them there is a whole family.
+
+\begin{theorem}\label{thm:neg}
+Let $a=-r$ with $r>0$.
+\begin{enumerate}
+\item[(a)] \lean{ExpEntire.eq_negSol}, \lean{negSol_stripLittleO} The solutions of \eqref{exprec} with $F(z)=o(\e^{3\pi\abs{\im z}})$ on $S$ are exactly
+\begin{equation}\label{G}
+G_\tau(z)=r^z(\cos\pi z+\tau\sin\pi z),\qquad\tau\in\C.
+\end{equation}
+\item[(b)] \lean{ExpEntire.eq_cpow_neg_of_bounded_upper} The only one of them that is bounded on $\{\I y:y\ge0\}$ is $G_{\I}(z)=r^z\e^{\I\pi z}$.
+\item[(c)] \lean{ExpEntire.eq_negSol_zero} The only one of them that is real on $\R$ and satisfies $\abs{F(x)}\le r^x$ for all $x\in\R$ is $G_0(z)=r^z\cos\pi z$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) $P(z)=F(z)r^{-z}\e^{\I\pi z}$ is $1$-periodic, $o(\e^{2\pi\abs{\im z}})$ upwards and $o(\e^{4\pi\abs{\im z}})$ downwards. By Lemma~\ref{lem:periodic}(b), $P(z)=c_0+c_1\e^{2\pi\I z}$ with $c_0+c_1=1$; put $\tau=\I(c_1-c_0)$.
+(b) $\abs{G_\tau(\I y)}=\bigl\lvert\frac{1+\I\tau}2\e^{\pi y}+\frac{1-\I\tau}2\e^{-\pi y}\bigr\rvert$ is bounded for $y\to+\infty$ only if $\tau=\I$.
+(c) $G_\tau(\frac12)=\sqrt r\,\tau$ is real, so $\tau$ is real, and $\cos\pi x+\tau\sin\pi x$ has maximum $\sqrt{1+\tau^2}$ on $\R$.
+\end{proof}
+
+No bound that treats the two directions alike can remove the parameter $\tau$, since all $G_\tau$ with $\tau\neq\pm\I$ grow like $\e^{\pi\abs{\im z}}$ in both directions.
+
+\section{The factorial}\label{sec:gamma}
+
+A \emph{normalised solution} is now a holomorphic function on $\{\re z>0\}$ with $F(z+1)=zF(z)$ and $F(1)=1$, so that $F(n+1)=n!$.
+
+\begin{theorem}[Wielandt]\label{thm:wielandt}\lean{GammaSol.eq_Gamma_of_bounded}
+A normalised solution that is bounded on $1\le\re z<2$ is equal to $\Gamma$.
+\end{theorem}
+\begin{proof}
+For $1\le\re z\le2$ and $\abs{\im z}\ge1$, the reflection formula gives
+\[
+\frac1{\Gamma(z)}=\frac{\Gamma(3-z)\sin\pi z}{\pi(2-z)(1-z)}=O(\e^{\pi\abs{\im z}}),
+\]
+because $\abs{\Gamma(3-z)}\le\Gamma(3-\re z)$ is bounded. Apply Theorem~\ref{thm:mult}(b).
+\end{proof}
+
+This is not the classical proof, which applies Liouville's theorem to $v(z)v(1-z)$ with $v=F-\Gamma$~\cite{remmert}. The quotient shows how much is to spare. By Stirling's formula
+\begin{equation}\label{stirling}
+\abs{\Gamma(x+\I y)}\sim\sqrt{2\pi}\,\abs y^{x-\frac12}\e^{-\frac\pi2\abs y}\qquad(\abs y\to\infty,\text{ uniformly for bounded }x),
+\end{equation}
+so $\Gamma$ decays with $\delta=\frac\pi2$, and the threshold for $F$ is $2\pi-\frac\pi2=\frac{3\pi}2$.
+
+\begin{theorem}\label{thm:gamma}
+Let $F$ be a normalised solution.
+\begin{enumerate}
+\item[(a)] \lean{GammaSol.eq_Gamma_of_weighted} If $F(z)=o\bigl(\abs{\im z}^{\re z-\frac12}\e^{\frac{3\pi}2\abs{\im z}}\bigr)$ on $1\le\re z<2$, then $F=\Gamma$.
+\item[(b)] \lean{GammaSol.eq_Gamma_of_line} It is even enough that $F(z)=O(\e^{c\abs{\im z}})$ on $1\le\re z<2$ for \emph{some} $c$, and
+$F(1+\I y)=o(\abs y^{\frac12}\e^{\frac{3\pi}2\abs y})$ on the single line $\re z=1$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) implies (b). In (b), $P=F/\Gamma$ is $O(\e^{(c+\pi)\abs{\im z}})$ on the strip. From $\abs{\Gamma(1+\I y)}^2=\pi y/\sinh\pi y$ we get $P(1+\I y)=o(\e^{2\pi\abs y})$. So $P$ is constant by Lemma~\ref{lem:periodic}(c).
+\end{proof}
+
+The functions $\Gamma(z)(1+c\sin2\pi z)$ show that $o$ cannot be replaced by $O$ \lean{gammaWitness_strip}, \lean{gammaWitness_line}. The weakening of boundedness to the growth in (a) is due to Fuglede~\cite{fuglede}.
+We know his result only through~\cite{pm}, where it is quoted with $O$ in place of $o$.
+
+\subsection{Powers of the factorial}
+
+Theorem~\ref{thm:mult} predicts what happens to $(n!)^k$. The function $\Gamma^k$ is a bounded solution of $F(z+1)=z^kF(z)$ for every $k\ge1$, but it decays like $\e^{-k\frac\pi2\abs{\im z}}$, and $k\frac\pi2$ reaches $2\pi$ for
+$k=4$.
+
+\begin{theorem}\label{thm:power}
+Let $F$ be holomorphic on $\{\re z>0\}$ with $F(z+1)=z^kF(z)$ and $F(1)=1$, and let $F$ be bounded on $1\le\re z<2$.
+\begin{enumerate}
+\item[(a)] \lean{Gamma_pow_unique} If $k\le4$, then $F=\Gamma^k$.
+\item[(b)] \paper\ If $k\ge5$, then $F$ need not be $\Gamma^k$: the function $\Gamma(z)^k(1+\sin2\pi z)$ has the same properties.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+(a) By \eqref{stirling}, $\abs{\Gamma(z)}^{-k}=O(\abs{\im z}^{-k(\re z-\frac12)}\e^{k\frac\pi2\abs{\im z}})$, and $\re z-\frac12\ge\frac12$ on the strip. So this is $o(\e^{2\pi\abs{\im z}})$ for $1\le k\le4$; in the case $k=4$
+the power of $\abs{\im z}$ is needed. Apply Theorem~\ref{thm:mult}(b). (The Lean proof uses Lemma~\ref{lem:periodic}(c) and needs the exact asymptotics only on $\re z=1$.)
+(b) $\Gamma^k=O(\e^{-2\pi\abs{\im z}})$ on the strip for $k\ge5$; use Theorem~\ref{thm:mult}(c).
+\end{proof}
+
+For $k\ge5$ the function $\Gamma^k$ is still the only solution with $F/\Gamma^k=o(\e^{2\pi\abs{\im z}})$, but this is a condition of fast decay and no longer one of boundedness.
+
+\begin{example}[Barnes $G$-function]\label{ex:barnes}\paper\
+The recurrence $F(z+1)=\Gamma(z)F(z)$, $F(1)=1$ extends the superfactorials, $F(n+2)=1!\,2!\cdots n!$. Its standard solution, the Barnes $G$-function, is entire and has no zeros
+in $\{\re z>0\}$. From the asymptotic expansion $\log G(1+z)=\frac{z^2}2\log z-\frac34z^2+O(\abs z)$, valid in closed sectors that avoid the negative axis~\cite[5.17]{dlmf}, we get
+\[
+\log\abs{G(z)}=-\tfrac12(\im z)^2\log\abs{\im z}+O\bigl((\im z)^2\bigr)\quad\text{on }1\le\re z<2 .
+\]
+So $G$ is bounded on the strip but decays faster than every exponential, and by Theorem~\ref{thm:mult}(c) boundedness does not single it out.
+\end{example}
+
+\section{Sums}\label{sec:sums}
+
+For $F(z+1)=F(z)+h(z)$ the reference solution is usually not bounded, but the threshold $2\pi$ leaves enough room.
+
+\begin{theorem}[Power sums]\label{thm:bernoulli}\lean{bernoulli_unique}
+Let $n\ge1$. The entire solutions of $F(z+1)=F(z)+nz^{n-1}$ with $F(z)=o(\e^{2\pi\abs{\im z}})$ on a strip $l\le\re z<l+1$ are exactly $B_n(z)+c$, where $B_n$ is the Bernoulli polynomial and $c$ a constant.
+\end{theorem}
+\begin{proof}
+$B_n$ satisfies the recurrence and is a polynomial. Apply Theorem~\ref{thm:add}.
+\end{proof}
+Hence Faulhaber's formula $1^m+2^m+\dots+(N-1)^m=\frac{B_{m+1}(N)-B_{m+1}(1)}{m+1}$ is, as a function of $N$, the only extension of the power sums to an entire solution of the recurrence with this growth.
+
+\begin{example}[Harmonic numbers]\paper\
+The only holomorphic $F$ on $\{\re z>0\}$ with $F(z+1)=F(z)+\frac1z$, $F(1)=0$ and $F(z)=o(\e^{2\pi\abs{\im z}})$ on $1\le\re z<2$ is $F(z)=\psi(z)+\gamma$, where $\psi=\Gamma'/\Gamma$ and $\gamma$ is Euler's constant, since $\psi(z)=\log z+O(1/\abs z)$.
+Its values are the harmonic numbers, $F(N+1)=H_N$.
+\end{example}
+
+\section{Linear recurrences and the Fibonacci numbers}\label{sec:linear}
+
+\subsection{Distinct roots}
+
+Consider a recurrence of order $d$ with constant coefficients,
+\begin{equation}\label{lin}
+F(z+d)+a_{d-1}F(z+d-1)+\dots+a_0F(z)=0,
+\end{equation}
+whose characteristic polynomial has distinct roots $\lambda_1,\dots,\lambda_d\ne0$. On the integers its solutions are $f_n=\sum_jc_j\lambda_j^n$, with coefficients $c_j$ that are determined by
+$f_0,\dots,f_{d-1}$. Now $d$ consecutive values are needed to recover the coefficients, so the fundamental region is a strip of width $d$.
+
+\begin{theorem}\label{thm:linear}\paper\
+Let $F$ be an entire solution of \eqref{lin} and let $F(n)=\sum_jc_j\lambda_j^n$ for $n\in\Z$.
+\begin{enumerate}
+\item[(a)] If all roots are positive and $F(z)=o(\e^{2\pi\abs{\im z}})$ on $0\le\re z<d$, then $F(z)=\sum_jc_j\lambda_j^z$.
+\item[(b)] If no root is a negative real number and $F(z)=o(\e^{\pi\abs{\im z}})$ on $0\le\re z<d$, then $F(z)=\sum_jc_j\lambda_j^z$ with principal powers.
+\item[(c)] If $F$ is bounded on $0\le\re z<d$, then $c_j=0$ for all roots that are not positive, and $F(z)=\sum_{\lambda_j>0}c_j\lambda_j^z$.
+\end{enumerate}
+\end{theorem}
+\begin{proof}
+Let $E$ be the shift, $(EF)(z)=F(z+1)$, and put
+\[
+U_j=\prod_{i\ne j}\frac{E-\lambda_i}{\lambda_j-\lambda_i}\,F .
+\]
+Then $U_j(z+1)=\lambda_jU_j(z)$ by \eqref{lin}, and $\sum_jU_j=F$, because $\sum_j\prod_{i\ne j}\frac{x-\lambda_i}{\lambda_j-\lambda_i}=1$ by Lagrange interpolation. For $0\le\re z<1$ the value $U_j(z)$ is a linear combination of
+$F(z),\dots,F(z+d-1)$, so $U_j$ satisfies on $0\le\re z<1$ the growth condition that is assumed for $F$. Moreover $U_j(0)=c_j$. Let $b_j$ be the principal logarithm of $\lambda_j$, $\abs{\im b_j}\le\pi$. The function $P_j(z)=U_j(z)\e^{-b_jz}$ is
+$1$-periodic, and $\e^{-b_jz}=O(\e^{\abs{\im b_j}\abs{\im z}})$ on the strip. In (a) we have $\im b_j=0$, and in all three cases $P_j=o(\e^{2\pi\abs{\im z}})$. So $P_j=c_j$ and
+$U_j(z)=c_j\e^{b_jz}$. In (c) this is bounded on the strip only if $c_j=0$ or $\im b_j=0$.
+\end{proof}
+
+\begin{corollary}\label{cor:linear}\paper\
+A sequence $f_n=\sum_jc_j\lambda_j^n$ with $c_j\neq0$ has an extension to an entire solution of \eqref{lin} that is bounded on $0\le\re z<d$ if and only if all $\lambda_j$ are positive, and then the extension is unique.
+\end{corollary}
+
+\begin{example}[Even-indexed Fibonacci numbers]\label{ex:even}\lean{evenFib_unique}, \lean{two_pos_roots_unique}\
+Let $\varphi=\frac{1+\sqrt5}2$ and $\psi=\frac{1-\sqrt5}2=-1/\varphi$. The numbers $f_n=F_{2n}=0,1,3,8,21,\dots$ satisfy $f_{n+2}=3f_{n+1}-f_n$, with the positive characteristic roots $\varphi^2$ and $\psi^2=\varphi^{-2}$. So the golden-ratio formula
+\[
+F(z)=\frac{\varphi^{2z}-\varphi^{-2z}}{\sqrt5}
+\]
+is the only entire function with $F(z+2)=3F(z+1)-F(z)$, $F(0)=0$, $F(1)=1$ that is bounded on $0\le\re z<2$. In this case the principle applies without any reservation.
+\end{example}
+
+\subsection{The Fibonacci numbers}
+
+For $F(z+2)=F(z+1)+F(z)$ itself the roots are $\varphi>0$ and $\psi<0$. By Theorem~\ref{thm:linear}(c), \emph{no} extension of the Fibonacci numbers is bounded on $0\le\re z<2$; see also \lean{FibEntire.not_bounded}.
+Boundedness does not select the golden-ratio formula here. It excludes it, whichever branch of $\psi^z$ is chosen. This is the first gap in the argument from 2008; the second is that it uses only a strip of width one. What
+remains true is the following.
+
+\begin{theorem}\label{thm:fib}\lean{FibEntire.eq_fibSol}
+The entire solutions of $F(z+2)=F(z+1)+F(z)$, $F(0)=0$, $F(1)=1$ with $F(z)=o(\e^{2\pi\abs{\im z}})$ on $0\le\re z\le2$ are exactly
+\begin{equation}\label{Ftau}
+F_\tau(z)=\frac{\varphi^z-(\cos\pi z+\tau\sin\pi z)\,\varphi^{-z}}{\sqrt5},\qquad\tau\in\C .
+\end{equation}
+\end{theorem}
+\begin{proof}
+$U(z)=F(z+1)-\psi F(z)$ and $V(z)=F(z+1)-\varphi F(z)$ satisfy $U(z+1)=\varphi U(z)$, $V(z+1)=\psi V(z)$ and $U(0)=V(0)=1$. By Theorem~\ref{thm:exp}(a), $U(z)=\varphi^z$, and by Theorem~\ref{thm:neg}(a) with $r=1/\varphi$, $V(z)=\varphi^{-z}(\cos\pi z+\tau\sin\pi z)$.
+Finally $\sqrt5F=U-V$. Conversely, $F_\tau=O(\e^{\pi\abs{\im z}})$ on the strip.
+\end{proof}
+
+So the principle does half of the work. It removes all periodic functions except for one parameter, and this parameter comes only from the negative root: $F_\tau=(\varphi^z-G_\tau)/\sqrt5$ with $G_\tau$ from \eqref{G}. To fix $\tau$, one needs a second condition,
+exactly as for $a^z$ with $a<0$.
+
+\begin{theorem}\label{thm:select}
+Let $F$ be as in Theorem~\ref{thm:fib}.
+\begin{enumerate}
+\item[(a)] \lean{FibEntire.eq_fibSol_I} If $F$ is bounded on the upper half $\{0\le\re z\le2,\ \im z\ge0\}$ of the strip, then $F(z)=(\varphi^z-\e^{\I\pi z}\varphi^{-z})/\sqrt5$.
+\item[(b)] \lean{FibEntire.eq_fibSol_zero_of_cassini} If $F$ is real on $\R$ and
+\begin{equation}\label{cassini}
+\abs{F(x+1)F(x-1)-F(x)^2}\le1\qquad(x\in\R),
+\end{equation}
+then $F(z)=(\varphi^z-\cos(\pi z)\,\varphi^{-z})/\sqrt5$.
+\end{enumerate}
+Both functions have the stated properties.
+\end{theorem}
+\begin{proof}
+(a) This is Theorem~\ref{thm:neg}(b), as $\varphi^z$ is bounded on the strip. (b) A computation gives $F_\tau(x+1)F_\tau(x-1)-F_\tau(x)^2=\cos\pi x+\tau\sin\pi x$. Since $F_\tau(\frac12)$ is real, so is $\tau$, and the
+maximum of the right-hand side is $\sqrt{1+\tau^2}$.
+\end{proof}
+
+For integers, \eqref{cassini} is Cassini's identity $F_{n+1}F_{n-1}-F_n^2=(-1)^n$. The condition asks that the interpolation be no worse between the integers than at the integers. It is natural, but unlike boundedness it is tailored to this example.
+
+The width of the strip matters, too. For every $w<\frac32$ there are infinitely many solutions $F$ with $F(0)=0$, $F(1)=1$ that are real on $\R$ and satisfy $F(z)=O(\e^{\pi\abs{\im z}})$ on $0\le\re z\le w$ \paper. The construction is longer than that of
+Proposition~\ref{prop:width}, and we refer to the supplement \path{fibonacci.tex} in the repository. We do not know what happens for $\frac32\le w<2$.
+
+\section{Abel functions and tetration}\label{sec:abel}
+
+\subsection{The sickle}
+
+Tetration to base $b$ is the recurrence $f(z+1)=b^{f(z)}$, $f(0)=1$. It is not linear, and two solutions cannot be compared by a quotient or a difference. The inverse function $\alpha=f^{-1}$ satisfies the \emph{Abel equation}
+\begin{equation}\label{abel}
+\alpha(F(z))=\alpha(z)+1,\qquad F(z)=b^z,
+\end{equation}
+and here comparison is easy: for two solutions $\alpha,\beta$ the function $\beta\circ\alpha^{-1}$ commutes with $z\mapsto z+1$, so $\beta\circ\alpha^{-1}-\mathrm{id}$ is $1$-periodic. The strip is replaced by a region that is bounded by a curve and its image
+under $F$. For it to reach both ends of the cylinder, the curve has to connect two fixed points of $F$. This is the setting of~\cite{TK}.
+
+\begin{definition}
+Let $\gamma:(-1,1)\to\C$ be an \emph{initial curve} of $F$: $F$ is holomorphic on $\gamma$ with $F'\ne0$, the curves $\gamma$ and $F\circ\gamma$ are injective and disjoint, and $\gamma(t)$ tends to two different fixed points of $F$ for $t\to\pm1$, the \emph{tips}. Let $C$ be the
+bounded component of the complement of the Jordan curve formed by $\gamma$, $F\circ\gamma$ and the tips. The \emph{sickle} is $H=\gamma\cup C\cup F(\gamma)$, without the tips.
+An \emph{Abel function} on $H$ is a function $\alpha$, holomorphic in a neighbourhood of each point of $H$, such that \eqref{abel} holds whenever $z\in H$ and $F(z)\in H$.
+\end{definition}
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=1.25]
+\begin{scope}
+\fill[black!12] (0,-1.7) rectangle (1,1.7);
+\draw[thick] (0,-1.7)--(0,1.7) (1,-1.7)--(1,1.7);
+\node[left] at (0,0) {$l$}; \node[right] at (1,0) {$l+1$};
+\draw[->] (0.15,0.9)--(0.85,0.9) node[midway,above,font=\small] {$z+1$};
+\node at (0.5,-2.1) {\small strip, $F(z)=z+1$};
+\end{scope}
+\begin{scope}[xshift=4.3cm]
+\fill[black!12] (0.318132,-1.337236)--(0.318132,1.337236) arc[start angle=76.619,end angle=-76.619,radius=1.374557]--cycle;
+\draw[thick] (0.318132,-1.337236)--(0.318132,1.337236) node[midway,left] {$\gamma$};
+\draw[thick] (0.318132,1.337236) arc[start angle=76.619,end angle=-76.619,radius=1.374557];
+\node[right] at (1.374557,0) {$F(\gamma)$};
+\fill (0.318132,1.337236) circle (1.4pt) node[above] {$L$};
+\fill (0.318132,-1.337236) circle (1.4pt) node[below] {$\overline L$};
+\node at (0.86,0) {$H$};
+\node at (0.8,-2.1) {\small sickle, $F(z)=\e^z$};
+\end{scope}
+\begin{scope}[xshift=9cm]
+\foreach \k in {-1,2} {\draw[black!45] plot[smooth,domain=-1.7:1.7,samples=40] ({\k-0.45*exp(-1.2*\x*\x)},\x);}
+\fill[black!12] plot[smooth,domain=-1.7:1.7,samples=40] ({-0.45*exp(-1.2*\x*\x)},\x) -- plot[smooth,domain=1.7:-1.7,samples=40] ({1-0.45*exp(-1.2*\x*\x)},\x) -- cycle;
+\draw[thick] plot[smooth,domain=-1.7:1.7,samples=40] ({-0.45*exp(-1.2*\x*\x)},\x);
+\draw[thick] plot[smooth,domain=-1.7:1.7,samples=40] ({1-0.45*exp(-1.2*\x*\x)},\x);
+\node at (0.05,0) {$\alpha(H)$};
+\node at (0.35,-2.1) {\small image under $\alpha$ (schematic)};
+\end{scope}
+\end{tikzpicture}
+\caption{Fundamental regions. An Abel function maps the sickle between two fixed points onto a curved strip whose translates by integers tile the plane.}\label{fig:sickle}
+\end{figure}
+
+For a strip it is obvious that its integer translates tile the plane. For the image of a sickle this has to be assumed or proved. We say that $\alpha$ \emph{tiles} if it is an Abel function that is injective on $H$ and
+\begin{enumerate}
+\item[(T1)] $\bigcup_{k\in\Z}(\alpha(H)+k)=\C$;
+\item[(T2)] if $z,w\in H$ and $\alpha(w)=\alpha(z)+n$ with an integer $n\ge1$, then $n=1$ and $w=F(z)$.
+\end{enumerate}
+Injectivity and (T1) are Criterion~1 of~\cite{TK}. Condition (T2) is not listed there, but the proof uses it. The next lemma shows that both conditions hold for injective Abel functions with the expected behaviour at the tips.
+
+\begin{lemma}\label{lem:tile}\paper\
+Let $\alpha$ be an Abel function that is injective on $H$, and let $\im\alpha(z)\to\pm\infty$ as $z\to\gamma(\pm1)$, $z\in H$. Then $\alpha$ tiles.
+\end{lemma}
+\begin{proof}
+Let $\zeta=\alpha\circ\gamma$. Then $\alpha\circ F\circ\gamma=\zeta+1$, and $\zeta,\zeta+1$ are disjoint simple curves, each going from $\im=-\infty$ to $\im=+\infty$. Their complement has three components: $A$ on the left, $M$ between them and $B$ on the right, where $A$ and $B$ contain points of any given
+imaginary part with arbitrarily large negative and positive real part, respectively, and $\overline M=M\cup\zeta\cup(\zeta+1)$ (\cite{TK}, Lemma~3). By injectivity $\alpha(C)$ does not meet $\zeta\cup(\zeta+1)$, so the connected set $\alpha(C)$ lies in one of the components, say $D$, and it is open.
+For every $Y$ the set $K_Y=\{z\in H:\abs{\im\alpha(z)}\le Y\}$ is compact, since it stays away from the tips. Hence $\alpha(C)$ is also closed in $D$: if $\alpha(z_n)\to w\in D$, then a subsequence of $(z_n)$ converges to some $z\in H$ with $\alpha(z)=w$, and $z\in C$ because $w\notin\zeta\cup(\zeta+1)$. So $\alpha(C)=D$.
+As $\alpha(K_Y)$ is bounded, $D$ is neither $A$ nor $B$. Therefore $\alpha(C)=M$ and $\alpha(H)=\overline M$. The translates $\overline M+k$ cover $\C$, which is (T1). The sets $M+k$ are pairwise disjoint, $\overline M\cap(\overline M+1)=\zeta+1$, and $\overline M\cap(\overline M+n)=\emptyset$ for $n\ge2$.
+So in (T2) we have $n=1$ and $\alpha(w)=\alpha(z)+1\in\zeta+1$, that is $z=\gamma(t)$ and $\alpha(w)=\alpha(F(\gamma(t)))$, and $w=F(z)$ by injectivity.
+\end{proof}
+
+\subsection{Boundedness on the sickle}
+
+\begin{lemma}\label{lem:transfer}\lean{exists_entire_transfer}
+Let $\alpha$ tile and let $\beta$ be any Abel function on $H$. Then there is an entire function $q$ with $q(w+1)=q(w)+1$ for all $w\in\C$ and $\beta=q\circ\alpha$ on $H$.
+\end{lemma}
+\begin{proof}
+By (T1), each $w\in\C$ is $\alpha(z)+k$ with $z\in H$, $k\in\Z$. Put $q(w)=\beta(z)+k$. This is well defined: if $\alpha(z)+k=\alpha(z')+k'$ with $k=k'$, then $z=z'$; and if, say, $k-k'=n\ge1$, then $n=1$ and $z'=F(z)$ by (T2), hence $\beta(z')=\beta(z)+1$.
+The two identities are clear.
+
+For holomorphy at $w=\alpha(z)+k$ we may take $z\in C\cup\gamma$, because $\alpha(F(\gamma(t)))=\alpha(\gamma(t))+1$. If $z\in C$, then $q(v)=\beta(\alpha^{-1}(v-k))+k$ near $w$. Let $z=\gamma(t)$. The function $\alpha\circ F-\alpha-1$ is
+holomorphic near $z$ and vanishes on $\gamma$, so \eqref{abel} holds for all $x$ near $z$, and likewise for $\beta$. Since $C$ lies on one side of $\gamma$ and on the opposite side of $F\circ\gamma$, and $F$ preserves orientation, we have
+\begin{equation}\label{sides}
+x\in H\quad\text{or}\quad F(x)\in H\qquad\text{for all $x$ near }\gamma(t).
+\end{equation}
+In both cases $q(\alpha(x)+k)=\beta(x)+k$; in the second case because $q(\alpha(x)+k)=q(\alpha(F(x))+k-1)=\beta(F(x))+k-1$. Moreover $\alpha$ is injective near $z$: if $\alpha(x)=\alpha(y)$, then in each combination of the two cases injectivity on $H$ or (T2) gives $F(x)=F(y)$, and
+$F'(z)\neq0$. So $q(v)=\beta(\alpha^{-1}(v-k))+k$ near $w$ with a local inverse of $\alpha$.
+\end{proof}
+In Lean, \eqref{sides} and $F'\ne0$ on $\gamma$ are hypotheses. That an initial curve satisfies \eqref{sides} is not formalised.
+
+\begin{theorem}[Boundedness on the sickle]\label{thm:sickle}\lean{Criterion.eq_add_const_of_bounded}, \lean{Criterion.eq_add_const_of_re_le}
+Let $\alpha$ tile and let $\beta$ be any Abel function on $H$. If $\beta-\alpha$ is bounded on $H$, or if only $\re(\beta-\alpha)$ is bounded above on $H$, then $\beta-\alpha$ is constant.
+\end{theorem}
+\begin{proof}
+Let $q$ be as in Lemma~\ref{lem:transfer}. The function $P(w)=q(w)-w$ is entire and $1$-periodic, and $P\circ\alpha=\beta-\alpha$. By (T1) the bound holds on all of $\C$. If $\re P$ is bounded above, then $\e^P$ is a bounded entire function, so it is constant, and so is $P$.
+\end{proof}
+
+This is the additive form of the principle, Theorem~\ref{thm:add}, transported to the sickle. The function $\beta$ itself is never bounded here, because Abel functions have logarithmic singularities at the tips. What is bounded is the deviation from
+the expected singularity. In the following corollary, the condition on $\beta$ does not mention $\alpha$.
+
+\begin{corollary}\label{cor:log}\paper\
+Let $\alpha$ tile, let $c_\pm\in\C$, and suppose that
+\[
+\alpha(z)-c_+\log(z-\gamma(1))\quad\text{and}\quad\alpha(z)-c_-\log(z-\gamma(-1))
+\]
+are bounded on $H$ near $\gamma(1)$ and $\gamma(-1)$, respectively, with branches of the logarithm on $H$. If an Abel function $\beta$ on $H$ has the same two properties, then $\beta-\alpha$ is constant.
+\end{corollary}
+\begin{proof}
+$\beta-\alpha$ is bounded near the tips, and by compactness on the rest of $H$.
+\end{proof}
+
+\subsection{Kneser's solution}
+
+Let $b>\e^{1/\e}$. Then $F(z)=b^z$ has no real fixed point. Let $L$ and $\overline L$ be the conjugate pair of fixed points closest to the real axis, $\im L>0$, and let $\mu=F'(L)=L\log b$ be the multiplier; it satisfies $0<\arg\mu<\pi$. The segment $\gamma$ from $\overline L$ to $L$ is an initial curve, its image is an arc of the
+circle $\abs z=\abs L$, and the sickle is
+\[
+H=\{z:\re z\ge\re L,\ \abs z\le\abs L\}\setminus\{L,\overline L\},
+\]
+see Figure~\ref{fig:sickle} and~\cite{TK}, Lemma~4. Kneser~\cite{kneser} constructed a real-analytic Abel function $K$ of $\e^z$, and the construction carries over to $b>\e^{1/\e}$.
+
+\begin{theorem}\label{thm:kneser}\paper\
+Let $b>\e^{1/\e}$, and let $\beta$ be a holomorphic function on the sickle $H$ with $\beta(b^z)=\beta(z)+1$ whenever $z,b^z\in H$. If
+\begin{equation}\label{logs}
+\beta(z)-\frac{\log(z-L)}{\log\mu}\ \text{ is bounded near }L\quad\text{and}\quad
+\beta(z)-\frac{\log(z-\overline L)}{\overline{\log\mu}}\ \text{ is bounded near }\overline L
+\end{equation}
+on $H$, then $\beta=K+c$ with a constant $c$. Conversely, $K$ has these properties.
+\end{theorem}
+Here $\log\mu$ is the principal value, and the choice of the branches of $\log(z-L)$ and $\log(z-\overline L)$ on $H$ does not matter.
+\begin{proof}
+We use the following facts about Kneser's construction, see~\cite{kneser} and~\cite[Section~4]{TK}. The function $K$ is an injective Abel function on $H$ with $K(\bar z)=\overline{K(z)}$. On the upper half of $H$ it has the form
+\[
+K=\rho\circ\frac{\log\chi}{\log\mu},
+\]
+where $\chi$ is the Schr\"oder function at $L$, $\chi(b^z)=\mu\chi(z)$, $\chi'(L)\ne0$, and $\rho$ is a conformal map from a domain that is invariant under $w\mapsto w+1$ and contains a half-plane $\im w>Y$ onto the upper half-plane, with $\rho(w+1)=\rho(w)+1$.
+
+In the coordinate $\e^{2\pi\I w}$, the map $\rho$ becomes a conformal map between neighbourhoods of $0$ that fixes $0$. So $\rho(w)-w$ is a holomorphic function of $\e^{2\pi\I w}$ near $0$, and it is bounded for large $\im w$. As $\log\chi(z)=\log(z-L)+O(1)$ near $L$, the function $K$ satisfies the first condition in \eqref{logs}, and by symmetry the
+second. Near $L$ the sickle lies in a sector, where $\arg(z-L)$ is bounded. Since $\im\log\mu=\arg\mu>0$ and $\log\abs{z-L}\to-\infty$,
+\[
+\im\frac{\log(z-L)}{\log\mu}=\frac{-\arg(\mu)\,\log\abs{z-L}+O(1)}{\abs{\log\mu}^2}\to+\infty .
+\]
+Hence $\im K(z)\to\pm\infty$ at the tips. By Lemma~\ref{lem:tile}, $K$ tiles, and Corollary~\ref{cor:log} applies.
+\end{proof}
+
+In this sense Kneser's function is for tetration what $\Gamma$ is for the factorial: the only solution without unnecessary growth on the fundamental region. By Theorem~\ref{thm:sickle}, every Abel function on $H$ that does not differ from it by a constant deviates from it in an unbounded way. For comparison, the criterion of~\cite{TK}
+characterises the same function by the injectivity of $\beta$ in place of \eqref{logs}.
+
+\begin{theorem}[\cite{TK}, Theorem 1]\label{thm:TK}\lean{Criterion.eq_add_const}
+Two functions that both tile the same sickle differ by a constant.
+\end{theorem}
+\begin{proof}
+By Lemma~\ref{lem:transfer}, $\beta=q\circ\alpha$ and $\alpha=r\circ\beta$ with entire $q,r$. By (T1) they are inverse to each other, so $q$ is an entire bijection, and therefore a polynomial of degree one. From $q(w+1)=q(w)+1$ we get $q(w)=w+q(0)$.
+\end{proof}
+
+The bound is needed inside the sickle. Its behaviour on the boundary arc is not enough:
+
+\begin{example}\label{ex:arc}\lean{Example.monotone_im_not_unique}\
+Let $\kappa=\tan\frac12$, $F(z)=\frac{z+\kappa}{1-\kappa z}$ and $\gamma(t)=\I t$, a curve between the fixed points $\pm\I$ of $F$. Since $F(\tan\frac u2)=\tan\frac{u+1}2$, the sickle is $H=\{\tan\frac u2:0\le\re u\le1\}$, and
+\[
+\alpha(z)=2\arctan z,\qquad\beta(z)=\alpha(z)-\I\bigl(\e^{2\pi\I\alpha(z)}-1\bigr)
+\]
+are two Abel functions on $H$ with $\alpha(0)=\beta(0)=0$. On $\gamma$ we have $\alpha=\I s$ and $\beta=\I(s+1-\e^{-2\pi s})$ with $s=\log\frac{1+t}{1-t}$. So both imaginary parts increase strictly from $-\infty$ to $\infty$ along $\gamma$, and both real parts vanish there. But $\alpha\ne\beta$, and $\beta-\alpha$ is
+unbounded on $H$.
+\end{example}
+
+\subsection{Tetration on a half-plane}
+
+For bases $1<b<\e^{1/\e}$ there is a statement for the tetration $f$ itself. Now $b^z$ has two real fixed points $a<r$, and $a$ is attracting with multiplier $\lambda=a\log b\in(0,1)$.
+
+\begin{theorem}\label{thm:half}\paper\
+Let $1<b<\e^{1/\e}$. There is exactly one function $f$, holomorphic in a neighbourhood of $\{\re z\ge0\}$, with $f(z+1)=b^{f(z)}$ and $f(0)=1$ that is bounded on $\{\re z\ge0\}$.
+\end{theorem}
+\begin{proof}
+\emph{Uniqueness.} By Cauchy's estimate $f'(z)\to0$ as $\re z\to\infty$. Since $f(n)\to a$, it follows that $f(x)\to a$ for real $x\to\infty$. Near $a$ the map $b^z$ contracts with factor $\lambda$ up to a quadratic error, so $f(x)-a=O(\lambda^x)$. The function
+$(f(z)-a)\lambda^{-z}$ is of exponential type on the half-plane and bounded on its boundary and on the positive real axis. By the Phragm\'en--Lindel\"of theorem in the two quadrants it is bounded. So $f(z)\to a$ uniformly as $\re z\to\infty$. Let $\chi$ be the Schr\"oder function at $a$, $\chi(b^z)=\lambda\chi(z)$. For large $\re z$ the function
+$P(z)=\chi(f(z))\lambda^{-z}$ is defined, bounded and $1$-periodic, so it is constant by Lemma~\ref{lem:periodic}(a), and $P(n)=\chi(1)$. As $\chi$ is injective near $a$, $f(z)$ is determined for large $\re z$, and by the identity theorem everywhere.
+
+\emph{Existence.} Let $f(z)=\chi^{-1}(\chi(1)\lambda^z)$. The only singular value of $b^z$ is $0$, so the inverse $\chi^{-1}$ extends holomorphically from a neighbourhood of $0$ to the disc $\abs w<\abs{\chi(0)}$, and $\abs{\chi(0)}=\lambda^{-1}\abs{\chi(1)}$. Hence $f$ is holomorphic for $\re z>-1$, and it is bounded for $\re z\ge0$, because there $\abs{\chi(1)\lambda^z}\le\abs{\chi(1)}$.
+\end{proof}
+
+Here the fundamental region is a half-plane and not a strip. Whether boundedness on the strip $0\le\re z\le1$ is enough is open to us: $b^z$ does not map bounded solutions on one strip to uniformly bounded solutions on the following strips.
+It is enough that $\re f\le r$ on this strip, because then $\abs{f(z+1)}=b^{\re f(z)}\le r$, and by induction $\abs f\le r$ on $\re z\ge1$.
+
+\section{Where the principle ends}\label{sec:limits}
+
+The examples suggest three requirements for boundedness to select one solution.
+\begin{enumerate}
+\item \emph{The region must be wide enough.} It has to determine the comparison function: width $1$ for order one, where nothing less will do (Proposition~\ref{prop:width}), width $d$ for order $d$ in Theorem~\ref{thm:linear}, the full sickle for Abel functions (Example~\ref{ex:arc}).
+\item \emph{There must be a bounded solution.} For linear recurrences this means positive characteristic roots (Corollary~\ref{cor:linear}). A negative root has two equally good logarithms, no bounded solution exists, and a growth condition leaves a one-parameter family.
+\item \emph{The bounded solution must not decay too fast.} If it decays like $\e^{-2\pi\abs{\im z}}$ or faster, there is room for periodic factors (Theorem~\ref{thm:mult}(c)).
+\end{enumerate}
+
+\begin{table}[ht]
+\centering\small
+\renewcommand{\arraystretch}{1.25}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}llll@{}}
+\toprule
+sequence or recurrence & bounded solution & selected by boundedness? & sufficient growth\\
+\midrule
+$a^n$, $a>0$ & $a^z$ & yes & $o(\e^{2\pi\abs{\im z}})$\\
+$n!$ & $\Gamma(z+1)$ & yes & $o(\e^{\frac{3\pi}2\abs{\im z}})$\\
+$(n!)^k$, $2\le k\le4$ & $\Gamma(z+1)^k$ & yes & bounded\\
+$(n!)^k$, $k\ge5$ & $\Gamma(z+1)^k$ & no, decays too fast & \\
+$1!\,2!\cdots n!$ & $G(z+2)$ & no, decays too fast & \\
+power sums & none, but $B_n(z)$ is small & yes, by growth & $o(\e^{2\pi\abs{\im z}})$\\
+$F_{2n}$ & $(\varphi^{2z}-\varphi^{-2z})/\sqrt5$ & yes & $o(\e^{2\pi\abs{\im z}})$\\
+$F_n$ & none & no, negative root & leaves $F_\tau$, $\tau\in\C$\\
+$(-r)^n$ & none & no, negative root & leaves $G_\tau$, $\tau\in\C$\\
+Abel function of $b^z$, $b>\e^{1/\e}$ & $K$, up to logarithms & yes & $\re(\beta-K)\le M$\\
+$b^{b^{\cdot^{\cdot^b}}}$, $1<b<\e^{1/\e}$ & $\chi^{-1}(\chi(1)\lambda^z)$ & yes, on a half-plane & \\
+\bottomrule
+\end{tabular}
+\caption{Summary. For the factorials and superfactorials, boundedness refers to the strip $1\le\re z<2$ in the variable of $\Gamma$ and $G$, for linear recurrences of order $d$ to a strip of width $d$.}\label{tab:summary}
+\end{table}
+
+\paragraph{Real-variable conditions.}
+The best-known characterisation of $\Gamma$ is the theorem of Bohr and Mollerup: it is the only positive solution on $(0,\infty)$ that is logarithmically convex. The same condition singles out $a^x$ for $a>0$. It needs no complex numbers,
+but it is less flexible. It requires that the sequence itself be log-convex, which already fails for the Fibonacci numbers ($F_3^2=4>3=F_2F_4$) and also for the $F_{2n}$ of Example~\ref{ex:even} ($3^2>1\cdot8$), where boundedness works.
+
+\paragraph{Questions.}
+\begin{enumerate}
+\item Is there a single condition of the type of boundedness, free of the ingredients of the solution, that selects $(\varphi^z-\cos(\pi z)\varphi^{-z})/\sqrt5$ among all extensions of the Fibonacci numbers?
+\item For which widths between $\frac32$ and $2$ does Theorem~\ref{thm:fib} remain true?
+\item Does boundedness on $0\le\re z\le1$ determine tetration for $1<b<\e^{1/\e}$?
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{dlmf} \emph{NIST Digital Library of Mathematical Functions}, Section 5.17, Barnes' $G$-function, \url{https://dlmf.nist.gov/5.17}.
+\bibitem{fuglede} B.~Fuglede, \emph{A sharpening of Wielandt's characterization of the gamma function}, Amer.\ Math.\ Monthly 115 (2008), no.~9, 845--850.
+\bibitem{ml} R.~Gorenflo, A.~A.~Kilbas, F.~Mainardi, S.~V.~Rogosin, \emph{Mittag-Leffler Functions, Related Topics and Applications}, Springer, 2014.
+\bibitem{kneser} H.~Kneser, \emph{Reelle analytische L\"osungen der Gleichung $\varphi(\varphi(x))=\e^x$ und verwandter Funktionalgleichungen}, J.\ Reine Angew.\ Math.\ 187 (1949), 56--67.
+\bibitem{pm} R.~P\'erez-Marco, \emph{On the definition of Euler Gamma function}, \href{https://arxiv.org/abs/2001.04445}{arXiv:2001.04445}.
+\bibitem{omega} R.~P\'erez-Marco, \emph{Difference equations and Omega functions}, \href{https://arxiv.org/abs/2301.04759}{arXiv:2301.04759}.
+\bibitem{remmert} R.~Remmert, \emph{Wielandt's theorem about the $\Gamma$-function}, Amer.\ Math.\ Monthly 103 (1996), 214--220.
+\bibitem{smr} \emph{uniqueness of fibonacci number extension}, discussion in \texttt{sci.math.research}, May 2008, with contributions by bo198214, J.~Asmus, G.~A.~Edgar, W.~Hebisch, R.~Israel and D.~C.~Ullrich,
+\url{https://groups.google.com/g/sci.math.research/c/6WX5ZriAm8I}.
+\bibitem{TK} H.~Trappmann, D.~Kouznetsov, \emph{Uniqueness of holomorphic Abel functions at a complex fixed point pair}, Aequationes Math.\ (2011),
+\href{https://doi.org/10.1007/s00010-010-0021-6}{doi:10.1007/s00010-010-0021-6}; cited after \href{https://arxiv.org/abs/1006.3981v1}{arXiv:1006.3981v1}.
+\end{thebibliography}
+\end{document}
