@@ -1,0 +1,137 @@
+% Section for the paper on the holomorphic boundedness principle; to be used with \input.
+% Uses the preamble of fibonacci.tex (theorem environments, \lean, \paper, \re, \im, \I, \e, \abs, ...) and
+%   \newtheorem*{criterion}{Criterion 1}
+% Citation: \bibitem{TK} H. Trappmann, D. Kouznetsov, Uniqueness of holomorphic Abel functions at a complex
+%   fixed point pair, Aequationes Math., doi:10.1007/s00010-010-0021-6; cited after arXiv:1006.3981v1.
+\section{Abel functions on a sickle, and tetration}\label{sec:abel}
+
+For the iteration of a function $F$, the recurrence is the Abel equation $\alpha(F(z))=\alpha(z)+1$, and its fundamental domain is
+not a strip but a sickle between two fixed points of $F$. An example is $F(z)=b^z$ with $b>\e^{1/\e}$ and the conjugate pair of fixed
+points closest to the real axis; there $\alpha$ is the inverse of a tetration to base $b$.
+
+Let $\gamma:(-1,1)\to\C$ be an \emph{initial curve} of $F$ \cite{TK}: $F$ is holomorphic on $\gamma$, the curves $\gamma$ and $F\circ\gamma$ are
+injective and disjoint, and $\gamma(t)$ tends to two different fixed points of $F$ as $t\to\pm1$. We also assume $F'\ne0$ on $\gamma$. Let $C$ be the
+inner component of the Jordan curve formed by $\gamma$, $F(\gamma)$ and the two fixed points. The \emph{sickle} is $H=\gamma\cup C\cup F(\gamma)$, without the two
+tips. An \emph{Abel function} on $H$ is a function $\alpha$, holomorphic in a neighbourhood of each point of $H$, with
+\begin{equation}\label{abel}
+\alpha(F(z))=\alpha(z)+1\qquad\text{whenever } z\in H,\ F(z)\in H .
+\end{equation}
+Since $C$ lies on one side of $\gamma$ and on the opposite side of $F\circ\gamma$, and $F$ preserves orientation,
+\begin{equation}\label{sides}
+x\in H\ \text{ or }\ F(x)\in H\qquad\text{for all $x$ in a neighbourhood of } \gamma(t),\ -1<t<1 .
+\end{equation}
+
+\begin{criterion}
+$\alpha$ is an Abel function on $H$ which is injective on $H$, and
+\begin{enumerate}
+\item[(a)] $\bigcup_{k\in\Z}(\alpha(H)+k)=\C$;
+\item[(b)] if $z,w\in H$ and $\alpha(w)=\alpha(z)+n$ with an integer $n\ge1$, then $n=1$ and $w=F(z)$.
+\end{enumerate}
+\end{criterion}
+
+Condition (b) is not listed in~\cite{TK}, but the proof there uses it when it passes from \eqref{abel} to
+$q(w+1)=q(w)+1$ for $q=\beta\circ\alpha^{-1}$. The Lean proof has \eqref{sides}, $F'\ne0$ on $\gamma$ and (b) as hypotheses; that an initial curve satisfies
+\eqref{sides} is not formalised.
+
+\begin{lemma}\label{lem:transfer}
+\lean{exists_entire_transfer}
+Let $\alpha$ satisfy Criterion~1 and let $\beta$ be any Abel function on $H$. Then there is an entire $q$ with
+$q(w+1)=q(w)+1$ for all $w\in\C$ and $\beta=q\circ\alpha$ on $H$.
+\end{lemma}
+\begin{proof}
+By (a), each $w\in\C$ is $\alpha(z)+k$ with $z\in H$, $k\in\Z$. Put $q(w)=\beta(z)+k$. This is well defined: if
+$\alpha(z)+k=\alpha(z')+k'$, then either $k=k'$ and $z=z'$ by injectivity, or, say, $k-k'=n\ge1$ and (b) gives $n=1$,
+$z'=F(z)$, hence $\beta(z')=\beta(z)+1$. The two identities for $q$ are clear.
+
+For holomorphy at $w=\alpha(z)+k$ we may take $z\in C\cup\gamma$, since $\alpha(F(\gamma(t)))=\alpha(\gamma(t))+1$. It is enough
+that $\alpha$ is injective near $z$ and $q(\alpha(x)+k)=\beta(x)+k$ for $x$ near $z$: then $\alpha'(z)\ne0$ and
+$q(v+k)=\beta(\alpha^{-1}(v))+k$ with a local inverse of $\alpha$. For $z\in C$ both statements are immediate. Let $z=\gamma(t)$.
+The function $\alpha\circ F-\alpha-1$ is holomorphic near $z$ and vanishes on $\gamma$, so \eqref{abel} holds for all $x$ near $z$,
+and likewise for $\beta$. By \eqref{sides}, $x\in H$ or $F(x)\in H$. In the second case
+$q(\alpha(x)+k)=q(\alpha(F(x))+k-1)=\beta(F(x))+k-1=\beta(x)+k$. If $\alpha(x)=\alpha(y)$ for $x,y$ near $z$, then in each
+combination of the two cases injectivity on $H$ or (b) gives $F(x)=F(y)$, and $F$ is injective near $z$.
+\end{proof}
+
+\begin{lemma}\label{lem:affine}
+\lean{eq_add_const_of_inverse}
+Let $q$ be an entire bijection of $\C$ with $q(w+1)=q(w)+1$. Then $q(w)=w+q(0)$.
+\end{lemma}
+\begin{proof}
+$q$ is a homeomorphism, so $q(w)\to\infty$ as $w\to\infty$. Then $1/q(1/u)$ has a zero of finite order $n$ at $u=0$, so
+$\abs{q(w)}\le M\abs w^n$ for large $\abs w$, and $q$ is a polynomial. The polynomial $q(w)-w$ takes the value $q(0)$ at every
+natural number, so it is constant.
+\end{proof}
+
+\begin{theorem}[\cite{TK}, Theorem 1]\label{thm:one}
+\lean{Criterion.unique}, \lean{Criterion.eq_add_const}
+Two functions that satisfy Criterion~1 on the same sickle differ by a constant. In particular, for $d\in H$ there is at most
+one with $\alpha(d)=0$.
+\end{theorem}
+\begin{proof}
+Lemma~\ref{lem:transfer} gives $\beta=q\circ\alpha$ and $\alpha=r\circ\beta$. Then $r\circ q$ is the identity on $\alpha(H)$, and
+by (a) and $r(q(w+1))=r(q(w))+1$ it is the identity on $\C$. The same holds for $q\circ r$. Apply Lemma~\ref{lem:affine}.
+\end{proof}
+
+\begin{theorem}[Boundedness on the sickle]\label{thm:bounded}
+\lean{Criterion.eq_add_const_of_re_le}, \lean{Criterion.eq_add_const_of_bounded}
+Let $\alpha$ satisfy Criterion~1 and let $\beta$ be any Abel function on the same sickle, not assumed injective. If
+$\re(\beta-\alpha)$ is bounded above on $H$, in particular if $\beta-\alpha$ is bounded on $H$, then $\beta-\alpha$ is constant.
+\end{theorem}
+\begin{proof}
+With $q$ from Lemma~\ref{lem:transfer}, $p(w)=q(w)-w$ is entire and $1$-periodic, and $p\circ\alpha=\beta-\alpha$. By (a),
+$\re p$ is bounded above on $\C$. By Liouville $\e^{p}$ is constant, hence so is $p$.
+\end{proof}
+
+Boundedness of $\beta$ itself on the whole sickle is impossible in this situation, because $\alpha$ is unbounded at the tips. What is
+bounded is the distance to the expected singular behaviour:
+
+\begin{corollary}\label{cor:log}
+\paper\
+Let $\alpha$ satisfy Criterion~1, and let $\alpha$ and $\beta$ be Abel functions on $H$ such that near each tip $A=\gamma(\pm1)$ both
+$\alpha(z)-c_A\log(z-A)$ and $\beta(z)-c_A\log(z-A)$ are bounded on $H$, with the same constant $c_A$ and a branch of the logarithm on
+$H$. Then $\beta-\alpha$ is constant.
+\end{corollary}
+\begin{proof}
+$\beta-\alpha$ is bounded near the tips and, by compactness, on the rest of $H$.
+\end{proof}
+
+Conditions on the boundary arc alone are not enough. Criteria~2 and~3 of~\cite{TK} ask that $\im\alpha(\gamma(t))$ tends to $\pm\infty$ at the ends of
+$\gamma$, in Criterion~3 strictly monotonically. The following example satisfies both.
+
+\begin{theorem}\label{thm:counter}
+\lean{Example.isSickle}, \lean{Example.fixed},\\ \textup{[Lean: \texttt{Example.}$\alpha$\texttt{\_criterion}]}, \lean{Example.monotone_im_not_unique}
+Let $\tau=\tan\frac12$, $F(z)=\dfrac{z+\tau}{1-\tau z}$ and $\gamma(t)=\I t$. Then $\gamma$ joins the fixed points $\mp\I$ of $F$, and on
+the sickle $H$ both
+\[
+\alpha(z)=2\arctan z,\qquad \beta(z)=\alpha(z)-\I\bigl(\e^{2\pi\I\alpha(z)}-1\bigr)
+\]
+are Abel functions with value $0$ at $0$, and $\im\alpha(\gamma(t))$, $\im\beta(\gamma(t))$ are strictly increasing from
+$-\infty$ to $\infty$. But $\alpha\ne\beta$. The function $\alpha$ satisfies Criterion~1.
+\end{theorem}
+\begin{proof}
+$F(\tan\frac u2)=\tan\frac{u+1}2$, so $H=\{\tan\frac u2:0\le\re u\le1\}$ and $\alpha$ is the inverse of $u\mapsto\tan\frac u2$; this gives
+the statements on $\alpha$. $\beta$ is an Abel function because $\e^{2\pi\I\alpha}$ is invariant. On $\gamma$ we have
+$\alpha(\I t)=\I s$ with $s=\log\frac{1+t}{1-t}$, and $\beta(\I t)=\I\,(s-\e^{-2\pi s}+1)$, which is strictly increasing in $s$ and has
+the limits $\pm\infty$.
+\end{proof}
+Here $\beta-\alpha$ is unbounded in the sickle, in accordance with Theorem~\ref{thm:bounded}.
+
+\paragraph{Tetration on a half-plane.}
+For the inverse problem $f(z+1)=b^{f(z)}$, $f(0)=1$, boundedness works as follows. Let $1<b<\e^{1/\e}$, let $a<r$ be the real fixed points of
+$b^z$, and $\lambda=a\log b\in(0,1)$.
+
+\begin{proposition}\label{prop:half}
+\paper\
+Let $1<b<\eta$. There is at most one solution $f$, holomorphic in a neighbourhood of $\{\re z\ge0\}$ and bounded on $\re z\ge0$. The
+same is true with boundedness replaced by the condition $\re f\le r$ on the strip $0\le\re z\le1$.
+\end{proposition}
+\begin{proof}
+If $\re f\le r$ on the strip, then $\abs{f(z+1)}=b^{\re f(z)}\le b^r=r$ there, and by induction $\abs f\le r$ on $\re z\ge1$. So assume
+$\abs f\le M$ on a half-plane $\re z\ge x_0$, $x_0\in\{0,1\}$. By Cauchy's estimate $f'(z)\to0$ as $\re z\to\infty$, and $f(n)\to a$, so $f(x)\to a$ for real
+$x\to\infty$. Near $a$ the map $b^z$ contracts with factor $\lambda$ up to a quadratic error, so $f(x)-a=O(\lambda^x)$. The function
+$h(z)=(f(z)-a)\lambda^{-z}$ is of exponential type on the half-plane, bounded on its boundary line and on the real ray. By
+Phragm\'en--Lindel\"of in the two quadrants it is bounded. So $f(z)\to a$ uniformly as $\re z\to\infty$. Let $\chi$ be the Schr\"oder function
+at $a$. For large $\re z$, $\chi(f(z))\lambda^{-z}$ is defined, bounded and $1$-periodic, hence extends to a bounded entire function, a constant
+$c$. Taking $z=n$ gives $c=\chi(1)$. Since $\chi$ is injective near $a$, $f$ is determined for large $\re z$ and then everywhere.
+\end{proof}
+Whether boundedness on the strip $0\le\re z\le1$ alone suffices is not settled here.

@@ -1,3 +1,5 @@
 import UniqueRecurrences.Periodic
 import UniqueRecurrences.Fibonacci
 import UniqueRecurrences.Selection
+import UniqueRecurrences.Abel
+import UniqueRecurrences.AbelExample
