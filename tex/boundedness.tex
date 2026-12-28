@@ -375,8 +375,12 @@ maximum of the right-hand side is $\sqrt{1+\tau^2}$.
 
 For integers, \eqref{cassini} is Cassini's identity $F_{n+1}F_{n-1}-F_n^2=(-1)^n$. The condition asks that the interpolation be no worse between the integers than at the integers. It is natural, but unlike boundedness it is tailored to this example.
 
-The width of the strip matters, too. For every $w<\frac32$ there are infinitely many solutions $F$ with $F(0)=0$, $F(1)=1$ that are real on $\R$ and satisfy $F(z)=O(\e^{\pi\abs{\im z}})$ on $0\le\re z\le w$ \paper. The construction is longer than that of
-Proposition~\ref{prop:width}, and we refer to the supplement \path{fibonacci.tex} in the repository. We do not know what happens for $\frac32\le w<2$.
+The width of the strip matters, too.
+
+\begin{proposition}\label{prop:fibwidth}\paper\
+For every $w<\frac32$ there are infinitely many entire solutions of $F(z+2)=F(z+1)+F(z)$, $F(0)=0$, $F(1)=1$ that are real on $\R$ and satisfy $F(z)=O(\e^{\pi\abs{\im z}})$ on $0\le\re z\le w$.
+\end{proposition}
+So width one is not enough in Theorem~\ref{thm:fib}. The construction is given in Appendix~\ref{sec:width}. We do not know what happens for $\frac32\le w<2$.
 
 \section{Abel functions and tetration}\label{sec:abel}
 
@@ -561,7 +565,7 @@ It is enough that $\re f\le r$ on this strip, because then $\abs{f(z+1)}=b^{\re 
 
 The examples suggest three requirements for boundedness to select one solution.
 \begin{enumerate}
-\item \emph{The region must be wide enough.} It has to determine the comparison function: width $1$ for order one, where nothing less will do (Proposition~\ref{prop:width}), width $d$ for order $d$ in Theorem~\ref{thm:linear}, the full sickle for Abel functions (Example~\ref{ex:arc}).
+\item \emph{The region must be wide enough.} It has to determine the comparison function: width $1$ for order one, where nothing less will do (Proposition~\ref{prop:width}), width $d$ for order $d$ in Theorem~\ref{thm:linear} (see also Proposition~\ref{prop:fibwidth}), the full sickle for Abel functions (Example~\ref{ex:arc}).
 \item \emph{There must be a bounded solution.} For linear recurrences this means positive characteristic roots (Corollary~\ref{cor:linear}). A negative root has two equally good logarithms, no bounded solution exists, and a growth condition leaves a one-parameter family.
 \item \emph{The bounded solution must not decay too fast.} If it decays like $\e^{-2\pi\abs{\im z}}$ or faster, there is room for periodic factors (Theorem~\ref{thm:mult}(c)).
 \end{enumerate}
@@ -600,6 +604,53 @@ but it is less flexible. It requires that the sequence itself be log-convex, whi
 \item For which widths between $\frac32$ and $2$ does Theorem~\ref{thm:fib} remain true?
 \item Does boundedness on $0\le\re z\le1$ determine tetration for $1<b<\e^{1/\e}$?
 \end{enumerate}
+
+\appendix
+\section{Proof of Proposition~\ref{prop:fibwidth}}\label{sec:width}
+
+The idea is to combine two solutions of the form (periodic function)${}\cdot\varphi^z$ and (antiperiodic function)${}\cdot\varphi^{-z}$ which are both unbounded on $0\le\re z\le w$, but whose sum is bounded there.
+
+\paragraph{Construction.}
+Put $\omega(z)=\e^{\I\pi z}\varphi^{-2z}$, so that $\omega(z)\varphi^z=\e^{\I\pi z}\varphi^{-z}$ and $\omega(z+1)=-\varphi^{-2}\omega(z)$. With $q=\e^{2\pi\I z}$ we have $\omega(z)=\e^{\alpha\cdot2\pi\I z}$ for
+$\alpha=\frac12+\frac{\I}{\pi}\log\varphi$. Let $k\ge1$ be an integer, $g(q)=q^k\e^{-q}$, and
+\[
+J(t)=(1+\varphi^{-2})\,t^\alpha g(t)\qquad(\re t>0,\text{ principal branch}).
+\]
+Fix $0<\theta<\frac\pi2$ and let
+\[
+S_\pm(q)=\frac1{2\pi\I}\int_{\e^{\mp\I\theta}(0,\infty)}\frac{J(t)}{t-q}\,dt .
+\]
+The integrals converge, since $\abs{J(t)}\le C\abs t^{k+1/2}\e^{-\abs t\cos\theta}$ on these rays, and $S_\pm$ is holomorphic off its ray. We use $S_+$ for $-\theta<\arg q<2\pi-\theta$ and $S_-$ for $\theta<\arg q<2\pi+\theta$. Rotating one ray into the other
+and applying the residue theorem gives
+\begin{equation}\label{jump}
+S_+(q)=S_-(q)\ \text{ if } \theta<\arg q<2\pi-\theta,\qquad S_+(q)-S_-(q)=J(q)\ \text{ if }\abs{\arg q}<\theta .
+\end{equation}
+Let $\eta=\theta/2\pi<\frac14$ and define
+\[
+P(z)=\begin{cases}S_+(q)-g(q)\omega(z)&\text{for }-\eta<\re z<1-\eta,\\ S_-(q)-g(q)\omega(z)&\text{for }\eta<\re z<1+\eta.\end{cases}
+\]
+By \eqref{jump} the definitions agree on the overlap, so $P$ is holomorphic for $-\eta<\re z<1+\eta$. For $\abs{\re z}<\eta$,
+\[
+P(z)-P(z+1)=J(q)-g(q)\omega(z)+g(q)\omega(z+1)=J(q)-(1+\varphi^{-2})g(q)\omega(z)=0 ,
+\]
+so $P$ extends to a $1$-periodic entire function. Under $z\mapsto z+1$ the function $P(z)\varphi^z$ is multiplied by $\varphi$, and $g(\e^{2\pi\I z})\e^{\I\pi z}\varphi^{-z}$ by $-1/\varphi=\psi$. Hence
+\[
+\delta_k(z)=P(z)\varphi^z+g(\e^{2\pi\I z})\,\e^{\I\pi z}\varphi^{-z}
+\]
+is an entire solution of $F(z+2)=F(z+1)+F(z)$.
+
+\paragraph{Boundedness.}
+For $-\eta<\re z<1+\eta$ we have $\delta_k(z)=\varphi^zS_\pm(q)$, where we may use $S_+$ for $\re z\le\frac12$ and $S_-$ for $\re z\ge\frac12$. If $-\eta'\le\re z\le1+\eta'$ with $0<\eta'<\eta$, then the angle between $q$ and the ray of integration stays above some
+$\beta\in(0,\frac\pi2)$. Then $\abs{t-q}\ge\abs t\sin\beta$, and
+\[
+\abs{S_\pm(q)}\le\frac1{2\pi\sin\beta}\int\frac{\abs{J(t)}}{\abs t}\,\abs{dt}<\infty .
+\]
+So $\delta_k$ is bounded on $-\eta'\le\re z\le1+\eta'$, and the translate $\tilde\delta_k(z)=\delta_k(z-\eta')$ is a solution that is bounded on $0\le\re z\le1+2\eta'$. Since $\theta$ can be taken close to $\frac\pi2$, the width $1+2\eta'$ can be any number between $1$ and $\frac32$. We choose it to be at least $w$, with the same
+$\theta$ and $\eta'$ for all $k$.
+
+\paragraph{Normalised real solutions.}
+For $K\ge3$, the combinations $\delta=\sum_{k=1}^Kc_k\tilde\delta_k$ with $\delta(0)=\delta(1)=0$ form a complex vector space of dimension at least $K-2$. Indeed, the map from $(c_k)$ to $\delta$ is injective, because $\delta(z+1)-\varphi\delta(z)$ determines $\sum_kc_kq^k\e^{-q}$. With $\delta$, the function
+$\delta^*(z)=\overline{\delta(\bar z)}$ is also a bounded solution vanishing at $0$ and $1$. If $\delta\ne0$, then one of $\delta+\delta^*$ and $\I(\delta-\delta^*)$ is non-zero, and both are real on $\R$. Adding real multiples of it to $F_0$ from \eqref{Ftau} gives infinitely many solutions as claimed. \qed
 
 \begin{thebibliography}{9}
 \bibitem{dlmf} \emph{NIST Digital Library of Mathematical Functions}, Section 5.17, Barnes' $G$-function, \url{https://dlmf.nist.gov/5.17}.

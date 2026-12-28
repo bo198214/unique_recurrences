@@ -7,8 +7,6 @@ formalised in Lean 4 (Mathlib) and explained in a paper for human readers.
 
 - **Paper:** [`tex/boundedness.tex`](tex/boundedness.tex) ([PDF](tex/boundedness.pdf)). Every result is marked as
   proved in Lean or on paper only.
-- **Supplements** with more detail on single recurrences: [`fibonacci`](tex/fibonacci.pdf),
-  [`exponential`](tex/exponential.pdf), [`gamma`](tex/gamma.pdf), and the section [`abel`](tex/sections/abel.tex).
 
 ## Lean files (`UniqueRecurrences/`)
 
