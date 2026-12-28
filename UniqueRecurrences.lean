@@ -8,3 +8,5 @@ import UniqueRecurrences.ExponentialNegative
 import UniqueRecurrences.ExponentialReal
 import UniqueRecurrences.GammaBounds
 import UniqueRecurrences.Gamma
+import UniqueRecurrences.Abel
+import UniqueRecurrences.AbelExample
